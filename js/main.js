@@ -103,12 +103,26 @@
   const cards = Array.from(document.querySelectorAll(".work-card, .project-card"));
   let visibleCards = [];
 
-  const applyFilter = (filter) => {
+  const applyFilter = (filter, animate = false) => {
     visibleCards = cards.filter((card) => {
       const show = filter === "all" || card.dataset.category === filter;
       card.classList.toggle("is-hidden", !show);
       return show;
     });
+
+    cards.forEach((card) => {
+      card.classList.remove("is-entering");
+      card.style.animationDelay = "";
+    });
+
+    if (animate && !reducedMotion.matches) {
+      visibleCards.forEach((card, index) => {
+        card.style.animationDelay = `${Math.min(index * 28, 420)}ms`;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => card.classList.add("is-entering"));
+        });
+      });
+    }
 
     filterButtons.forEach((button) => {
       const active = button.dataset.filter === filter;
@@ -119,7 +133,7 @@
 
   if (filterButtons.length) {
     filterButtons.forEach((button) => {
-      button.addEventListener("click", () => applyFilter(button.dataset.filter));
+      button.addEventListener("click", () => applyFilter(button.dataset.filter, true));
     });
     const requestedFilter = new URLSearchParams(window.location.search).get("filter");
     const initialFilter =
@@ -136,7 +150,14 @@
     const lightboxImage = document.getElementById("lightbox-image");
     const lightboxTitle = document.getElementById("lightbox-title");
     const lightboxContext = document.getElementById("lightbox-context");
+    const lightboxIndexLabel = document.getElementById("lightbox-index");
     let lightboxIndex = 0;
+
+    const updateLightboxCounter = () => {
+      if (!lightboxIndexLabel) return;
+      const total = visibleCards.length;
+      lightboxIndexLabel.textContent = `${String(lightboxIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    };
 
     const openLightbox = (index) => {
       if (!visibleCards.length) return;
@@ -148,6 +169,7 @@
       lightboxTitle.textContent = card.dataset.title;
       lightboxContext.textContent = card.dataset.context;
       lightboxIndex = safeIndex;
+      updateLightboxCounter();
       if (!lightbox.open) lightbox.showModal();
     };
 
@@ -174,6 +196,22 @@
       if (!lightbox.open) return;
       if (event.key === "ArrowRight") openLightbox(lightboxIndex + 1);
       if (event.key === "ArrowLeft") openLightbox(lightboxIndex - 1);
+    });
+  }
+
+  if (window.matchMedia("(pointer: fine)").matches && !reducedMotion.matches) {
+    document.querySelectorAll(".hero, .page-hero").forEach((section) => {
+      section.addEventListener("pointermove", (event) => {
+        const rect = section.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        section.style.setProperty("--cursor-x", x.toFixed(3));
+        section.style.setProperty("--cursor-y", y.toFixed(3));
+      });
+      section.addEventListener("pointerleave", () => {
+        section.style.setProperty("--cursor-x", "0");
+        section.style.setProperty("--cursor-y", "0");
+      });
     });
   }
 
