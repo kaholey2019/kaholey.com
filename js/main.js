@@ -11,6 +11,19 @@
   progress.setAttribute("aria-hidden", "true");
   document.body.prepend(progress);
 
+  const grain = document.createElement("div");
+  grain.className = "site-grain";
+  grain.setAttribute("aria-hidden", "true");
+  document.body.appendChild(grain);
+
+  document.querySelectorAll(".site-footer").forEach((footer) => {
+    const signature = document.createElement("div");
+    signature.className = "footer-signature";
+    signature.setAttribute("aria-hidden", "true");
+    signature.innerHTML = "<span>Kaholey</span>";
+    footer.appendChild(signature);
+  });
+
   const updateProgress = () => {
     const max = document.documentElement.scrollHeight - document.documentElement.clientHeight;
     const value = max > 0 ? window.scrollY / max : 0;
